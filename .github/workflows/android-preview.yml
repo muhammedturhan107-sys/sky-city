@@ -19,6 +19,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,11 +32,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK command-line tools not found on runner"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Download CC0 GLB models
         working-directory: MobilePreview/app/src/main/assets
@@ -47,6 +54,11 @@ jobs:
             size=$(wc -c < "$file")
             if [ "$size" -lt 100000 ]; then
               echo "Downloaded asset is unexpectedly small: $file ($size bytes)"
+              exit 1
+            fi
+            magic=$(head -c 4 "$file")
+            if [ "$magic" != "glTF" ]; then
+              echo "Downloaded file is not a valid GLB: $file"
               exit 1
             fi
             echo "$file: $size bytes"
