@@ -1,0 +1,70 @@
+name: Android Mobile Preview APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/turkiye-istanbul-city
+    paths:
+      - 'MobilePreview/**'
+      - '.github/workflows/android-preview.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Download CC0 GLB models
+        working-directory: MobilePreview/app/src/main/assets
+        run: |
+          mkdir -p models
+          curl --fail --location --retry 3 --output models/galata.glb "https://cdn.mint.gg/owned-artifacts/690bcf4b5eaadea26073eef1bc16b64624a6f20644ead3a0ac6049c3620a29e7"
+          curl --fail --location --retry 3 --output models/kiz-kulesi.glb "https://mint.gg/free-3d-models/download/maidens-tower.glb"
+          curl --fail --location --retry 3 --output models/ayasofya.glb "https://www.innerscene.com/api/library/hagia-sophia-ayasofya-istanbul-approximate-model-27a81c31/download"
+          for file in models/*.glb; do
+            test -s "$file"
+            size=$(wc -c < "$file")
+            if [ "$size" -lt 100000 ]; then
+              echo "Downloaded asset is unexpectedly small: $file ($size bytes)"
+              exit 1
+            fi
+            echo "$file: $size bytes"
+          done
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        working-directory: MobilePreview
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: istanbul-city-mobile-debug-apk
+          path: MobilePreview/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
