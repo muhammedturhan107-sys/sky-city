@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0a1020">
+<title>İstanbul City 3D</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#233b5e 0,#101a2c 45%,#070c16 100%);color:#f4f7ff;min-height:100vh;overflow:hidden}
+header{height:62px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;background:#09111dcc;border-bottom:1px solid #ffffff18}
+.brand{font-weight:800;letter-spacing:.08em}.brand span{color:#65c8ff}.status{font-size:11px;color:#a9bfdc}
+main{height:calc(100vh - 62px);display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;padding:12px}
+.stage{position:relative;border:1px solid #ffffff22;border-radius:18px;overflow:hidden;background:linear-gradient(#132640,#09111e);min-height:0}
+model-viewer{width:100%;height:100%;background:radial-gradient(ellipse at 50% 65%,#344b65 0,#101b2b 60%,#080e18 100%);--poster-color:transparent}
+.hint{position:absolute;left:16px;bottom:14px;padding:9px 12px;background:#07111dcc;border:1px solid #ffffff22;border-radius:10px;color:#d5e5fa;font-size:12px;pointer-events:none}
+.panel{display:flex;flex-direction:column;gap:10px;min-height:0}
+h1{font-size:20px;margin:4px 2px 0}.sub{font-size:12px;color:#9fb4ce;margin:0 2px 6px}
+.place{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border:1px solid #ffffff20;border-radius:13px;background:#14243a;color:white;min-height:68px}
+.place.active{border-color:#69cfff;background:#193653;box-shadow:0 0 0 1px #69cfff33}
+.place strong{display:block;font-size:14px}.place small{display:block;color:#a8bfd9;margin-top:3px;font-size:11px}
+.dot{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#64c7ff,#4762a9);display:grid;place-items:center;font-weight:900;color:#061326}
+footer{margin-top:auto;font-size:10px;line-height:1.5;color:#8097b4;padding:8px 3px}
+@media(max-width:700px){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.panel h1,.panel .sub,.panel footer{grid-column:1/-1}.place{padding:8px;min-height:58px;display:block}.dot{display:none}.place strong{font-size:12px}.place small{font-size:10px}.stage{min-height:0}}
+</style>
+</head>
+<body>
+<header><div class="brand">İSTANBUL <span>CITY</span> / MOBILE</div><div class="status">3D LANDMARK PREVIEW</div></header>
+<main>
+<section class="stage">
+<model-viewer id="viewer" src="models/galata.glb" alt="Galata Kulesi 3D modeli" camera-controls touch-action="pan-y" interaction-prompt="auto" shadow-intensity="1" exposure="1" environment-image="neutral" auto-rotate auto-rotate-delay="1800" rotation-per-second="18deg"></model-viewer>
+<div class="hint">Parmağınla döndür · Yakınlaştırmak için iki parmak kullan</div>
+</section>
+<aside class="panel">
+<div><h1>İstanbul simgeleri</h1><p class="sub">Mobil için optimize edilmiş 3D model vitrini</p></div>
+<button class="place active" data-model="models/galata.glb" data-name="Galata Kulesi"><span class="dot">G</span><strong>Galata Kulesi</strong><small>Beyoğlu · Tarihî kule</small></button>
+<button class="place" data-model="models/kiz-kulesi.glb" data-name="Kız Kulesi"><span class="dot">K</span><strong>Kız Kulesi</strong><small>Üsküdar · Boğaz</small></button>
+<button class="place" data-model="models/ayasofya.glb" data-name="Ayasofya"><span class="dot">A</span><strong>Ayasofya</strong><small>Fatih · Tarihî yapı</small></button>
+<footer>Bu sürüm bir mobil 3D önizleme uygulamasıdır; henüz tam açık dünya oyunu değildir. Modeller CC0 kaynaklardan alınır. Harita, trafik, karakterler ve serbest dolaşım sonraki geliştirme aşamalarıdır.</footer>
+</aside>
+</main>
+<script>
+const viewer=document.querySelector('#viewer');
+const buttons=[...document.querySelectorAll('.place')];
+buttons.forEach(button=>button.addEventListener('click',()=>{
+  buttons.forEach(item=>item.classList.toggle('active',item===button));
+  viewer.src=button.dataset.model;
+  viewer.alt=button.dataset.name+' 3D modeli';
+}));
+</script>
+</body>
+</html>
